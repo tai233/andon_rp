@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{form.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <div class="card">
+    <h1 th:text="#{form.title}">Báo sửa chữa Andon</h1>
+    <p class="sub" th:text="#{form.subtitle}"></p>
+    <div class="msg err" th:each="err : ${#fields.errors('form.*')}" th:text="${err}"></div>
+
+    <form th:action="@{/form}" th:object="${form}" method="post" autocomplete="off" th:data-confirm="#{form.confirm}" th:data-suggest="@{/technicians/suggest}">
+      <input type="hidden" th:field="*{ft}">
+
+      <div class="info">
+        <div class="tile"><small th:text="#{form.andon}">Andon</small><strong th:text="${qrName}">a1m1</strong></div>
+        <div class="tile" th:if="${assetCode != null}"><small th:text="#{form.asset}">Asset</small><strong th:text="${assetCode}">TS-0001</strong></div>
+        <div class="tile time" th:classappend="${assetCode != null} ? 'span'"><small th:text="#{form.scan}">Scan</small><strong th:text="${startText}">31/10/2026 10:00</strong></div>
+      </div>
+
+      <th:block th:unless="${#lists.isEmpty(assetOptions)}">
+        <label class="req" for="assetCode" th:text="#{form.asset}">Mã tài sản</label>
+        <select th:field="*{assetCode}" required>
+          <option value="" th:text="#{form.asset.choose}">-- Chọn mã tài sản --</option>
+          <option th:each="a : ${assetOptions}" th:value="${a.assetCode}"
+                  th:text="${#strings.isEmpty(a.note)} ? ${a.assetCode} : ${a.assetCode + ' - ' + a.note}"></option>
+        </select>
+      </th:block>
+
+      <fieldset>
+        <legend class="req" th:text="#{form.cause}">Bộ phận gọi</legend>
+        <div class="causes">
+          <label class="chip" th:each="c : ${causes}" th:classappend="'c' + ${c.causeId}">
+            <input type="radio" th:field="*{causeId}" th:value="${c.causeId}" required>
+            <span th:text="${#messages.msgOrNull('cause.' + c.causeId) ?: c.causeName}"></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <label class="req" for="workerName" th:text="#{form.worker}">Tên thợ</label>
+      <div class="sgwrap"><input th:field="*{workerName}" maxlength="100" required autocapitalize="words" autocomplete="off"></div>
+
+      <label class="req" for="empCode" th:text="#{form.emp}">Mã nhân viên</label>
+      <div class="sgwrap"><input th:field="*{empCode}" maxlength="30" required autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+      <p class="hint" th:text="#{form.suggest.hint}">Gõ tên hoặc mã để chọn từ gợi ý, hoặc tự nhập.</p>
+
+      <label class="req" for="finish" th:text="#{form.finish}">Thời gian sửa xong</label>
+      <div class="ig">
+        <input type="datetime-local" th:field="*{finish}" required>
+        <button type="button" class="btn light" id="btn-now" data-target="finish" th:text="#{form.now}">Now</button>
+      </div>
+
+      <label for="note" th:text="#{form.note}">Ghi chú</label>
+      <textarea th:field="*{note}" maxlength="500" rows="3"></textarea>
+
+      <button class="btn block" type="submit" th:text="#{form.submit}">Lưu</button>
+    </form>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

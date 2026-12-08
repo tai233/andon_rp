@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{rec.title.new})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <div class="card mid">
+    <h1 th:text="${form.id == null} ? #{rec.title.new} : #{rec.title.edit(${form.id})}">Thêm bản ghi</h1>
+    <div class="msg err" th:each="err : ${#fields.errors('form.*')}" th:text="${err}"></div>
+    <form th:action="@{/admin/records}" th:object="${form}" method="post" autocomplete="off" th:data-confirm="#{rec.confirm}">
+      <input type="hidden" th:field="*{id}">
+      <div class="grid2">
+        <div>
+          <label class="req" for="qrName" th:text="#{rec.andon}">Tên Andon</label>
+          <select th:field="*{qrName}" required>
+            <option th:each="d : ${devices}" th:value="${d.qrName}" th:text="${d.qrName}"></option>
+          </select>
+        </div>
+        <div>
+          <label for="assetCode" th:text="#{rec.asset}">Mã tài sản</label>
+          <select th:field="*{assetCode}">
+            <option value="" th:text="#{rec.asset.none}">-- Không có --</option>
+            <option th:each="a : ${assets}" th:value="${a.assetCode}" th:data-andon="${a.device.qrName}"
+                    th:text="${#strings.isEmpty(a.note)} ? ${a.assetCode} : ${a.assetCode + ' - ' + a.note}"></option>
+          </select>
+        </div>
+        <div>
+          <label class="req" for="causeId" th:text="#{rec.cause}">Bộ phận gọi</label>
+          <select th:field="*{causeId}" required>
+            <option th:each="c : ${causes}" th:value="${c.causeId}" th:text="${#messages.msgOrNull('cause.' + c.causeId) ?: c.causeName}"></option>
+          </select>
+        </div>
+        <div>
+          <label class="req" for="start" th:text="#{rec.start}">Giờ quét</label>
+          <input type="datetime-local" th:field="*{start}" required>
+        </div>
+        <div>
+          <label class="req" for="finish" th:text="#{rec.finish}">Giờ sửa xong</label>
+          <input type="datetime-local" th:field="*{finish}" required>
+        </div>
+        <div>
+          <label class="req" for="workerName" th:text="#{rec.worker}">Tên thợ</label>
+          <input th:field="*{workerName}" maxlength="100" required>
+        </div>
+        <div>
+          <label class="req" for="empCode" th:text="#{rec.emp}">Mã nhân viên</label>
+          <input th:field="*{empCode}" maxlength="30" required spellcheck="false">
+        </div>
+        <div class="full">
+          <label for="note" th:text="#{rec.note}">Ghi chú</label>
+          <textarea th:field="*{note}" maxlength="500" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn" type="submit" th:text="#{rec.save}">Lưu</button>
+        <a class="btn light" th:href="@{/admin}" th:text="#{rec.cancel}">Hủy</a>
+      </div>
+    </form>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

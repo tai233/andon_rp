@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{users.edit.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card mid">
+    <h1 th:text="#{users.edit.heading(${u.username})}">Sửa tài khoản</h1>
+
+    <form th:action="@{/admin/users/{id}/update(id=${u.id})}" method="post" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label class="req" for="username" th:text="#{users.username}">Tài khoản</label>
+          <input id="username" name="username" th:value="${u.username}" required minlength="3" maxlength="50" autocapitalize="none" spellcheck="false">
+        </div>
+        <div>
+          <label class="req" for="role" th:text="#{users.role}">Quyền</label>
+          <select id="role" name="role">
+            <option value="USER" th:selected="${u.role == 'USER'}" th:text="#{role.user}">User</option>
+            <option value="VIEWER" th:selected="${u.role == 'VIEWER'}" th:text="#{role.viewer}">Viewer</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint" th:text="#{users.edit.note}"></p>
+      <div class="btns">
+        <button class="btn" type="submit" th:text="#{users.save}">Lưu</button>
+        <a class="btn light" th:href="@{/admin/users}" th:text="#{users.cancel}">Hủy</a>
+      </div>
+    </form>
+
+    <hr class="sep">
+
+    <h2 th:text="#{users.pw.heading}">Đặt lại mật khẩu</h2>
+    <form th:action="@{/admin/users/{id}/password(id=${u.id})}" method="post" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label class="req" for="pw1" th:text="#{users.password.new}">Mật khẩu mới</label>
+          <input id="pw1" name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password">
+        </div>
+        <div>
+          <label class="req" for="pw2" th:text="#{users.password2}">Nhập lại mật khẩu</label>
+          <input id="pw2" name="password2" type="password" required minlength="8" maxlength="64" autocomplete="new-password">
+        </div>
+      </div>
+      <p class="hint" th:text="#{users.pw.note}"></p>
+      <button class="btn" type="submit" th:text="#{users.pw.save}">Đổi mật khẩu</button>
+    </form>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

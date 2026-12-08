@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{users.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card wide">
+    <div class="bar"><h1><span th:text="#{users.heading}">Phân quyền</span><small th:text="#{users.count(${#lists.size(users)})}"></small></h1></div>
+    <p class="sub" th:text="#{users.legend}"></p>
+
+    <form th:action="@{/admin/users}" method="post" class="filters uadd" autocomplete="off">
+      <label>[[#{users.username}]] <input name="username" required minlength="3" maxlength="50" autocapitalize="none" spellcheck="false" autocomplete="off"></label>
+      <label>[[#{users.password}]] <input name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+      <label>[[#{users.password2}]] <input name="password2" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+      <label>[[#{users.role}]]
+        <select name="role">
+          <option value="USER" th:text="#{role.user}">User</option>
+          <option value="VIEWER" th:text="#{role.viewer}">Viewer</option>
+        </select>
+      </label>
+      <div class="actions"><button class="btn" type="submit" th:text="#{users.add}">Thêm</button></div>
+    </form>
+
+    <div class="tbl">
+    <table class="stack">
+      <thead>
+        <tr><th th:text="#{users.username}">Tài khoản</th><th th:text="#{users.role}">Quyền</th><th th:text="#{users.col.desc}">Quyền hạn</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td class="h1" th:attr="data-label=#{users.username}"><strong th:text="${u.username}"></strong></td>
+          <td class="h2" th:attr="data-label=#{users.role}">
+            <span class="badge" th:classappend="${u.role == 'ADMIN'} ? 'adm' : (${u.role == 'USER'} ? 'usr' : 'vwr')"
+                  th:text="${u.role == 'ADMIN'} ? #{role.admin} : (${u.role == 'USER'} ? #{role.user} : #{role.viewer})"></span>
+          </td>
+          <td th:attr="data-label=#{users.col.desc}" th:text="#{${'users.desc.' + u.role}}"></td>
+          <td class="act">
+            <th:block th:unless="${u.role == 'ADMIN'}">
+              <a class="btn light sm" th:href="@{/admin/users/{id}/edit(id=${u.id})}" th:text="#{users.edit}">Sửa</a>
+              <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" th:data-confirm="#{users.delete.confirm(${u.username})}">
+                <button class="btn danger sm" type="submit" th:text="#{users.delete}">Xóa</button>
+              </form>
+            </th:block>
+          </td>
+        </tr>
+        <tr class="emptyrow" th:if="${#lists.isEmpty(users)}"><td class="empty none" colspan="4" th:text="#{users.empty}">Chưa có tài khoản.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

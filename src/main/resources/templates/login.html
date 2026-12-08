@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{login.title})}"></head>
+<body class="login-page">
+<div class="lg">
+
+  <div class="lg-langs"><div th:replace="~{fragments :: langs}"></div></div>
+
+  <aside class="lg-brand">
+    <div class="lg-brand-in">
+      <div class="lg-name">
+        <img class="logo" th:src="@{/favicon.svg}" alt="" width="34" height="34">
+        <span th:text="#{app.name}">Andon Repair</span>
+      </div>
+
+      <svg class="tower" viewBox="0 0 160 250" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="gR"><stop offset="0" stop-color="#ff5a5f" stop-opacity=".75"/><stop offset="1" stop-color="#ff5a5f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gA"><stop offset="0" stop-color="#ffb020" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gG"><stop offset="0" stop-color="#34d399" stop-opacity=".5"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="glow-red" cx="80" cy="50" r="62" fill="url(#gR)"/>
+        <circle cx="80" cy="100" r="50" fill="url(#gA)"/>
+        <circle cx="80" cy="150" r="50" fill="url(#gG)"/>
+        <rect x="74" y="188" width="12" height="46" fill="#1d3f66"/>
+        <rect x="42" y="230" width="76" height="12" rx="6" fill="#1d3f66"/>
+        <rect x="46" y="12" width="68" height="40" rx="10" fill="#ff5a5f"/>
+        <rect x="46" y="56" width="68" height="40" rx="10" fill="#ffb020"/>
+        <rect x="46" y="100" width="68" height="40" rx="10" fill="#34d399"/>
+        <rect x="46" y="144" width="68" height="44" rx="10" fill="#0b1c30" stroke="#ffffff" stroke-opacity=".25"/>
+        <rect x="56" y="20" width="48" height="7" rx="3.5" fill="#fff" fill-opacity=".38"/>
+        <rect x="56" y="64" width="48" height="7" rx="3.5" fill="#fff" fill-opacity=".34"/>
+        <rect x="56" y="108" width="48" height="7" rx="3.5" fill="#fff" fill-opacity=".34"/>
+      </svg>
+
+      <h2 class="lg-hero" th:text="#{login.hero}">Gọi Andon, sửa nhanh, ghi nhận chính xác.</h2>
+      <ol class="lg-steps">
+        <li class="s1" th:text="#{login.step1}">Quét mã QR tại thiết bị Andon</li>
+        <li class="s2" th:text="#{login.step2}">Điền thông tin sau khi sửa xong</li>
+        <li class="s3" th:text="#{login.step3}">Số liệu tự động lên báo cáo</li>
+      </ol>
+    </div>
+  </aside>
+
+  <main class="lg-main">
+    <div class="lg-card">
+      <h1 th:text="#{login.title}">Đăng nhập</h1>
+      <p class="sub" th:text="#{login.subtitle}"></p>
+      <div class="msg err" th:if="${param.error}" th:text="#{login.err.bad}"></div>
+      <div class="msg err" th:if="${param.locked}" th:text="#{login.err.locked}"></div>
+      <div class="msg err" th:if="${param.expired}" th:text="#{login.err.expired}"></div>
+      <div class="msg ok" th:if="${param.logout}" th:text="#{login.logout.ok}"></div>
+      <form th:action="@{/login}" method="post" class="login-form">
+        <label for="username" th:text="#{login.username}">Tài khoản</label>
+        <input id="username" name="username" required maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label for="password" th:text="#{login.password}">Mật khẩu</label>
+        <div class="pw">
+          <input id="password" name="password" type="password" required maxlength="100" autocomplete="current-password">
+          <button type="button" class="pw-toggle" aria-controls="password" aria-pressed="false"
+                  th:attr="data-show=#{login.show},data-hide=#{login.hide}" th:text="#{login.show}">Hiện</button>
+        </div>
+        <button class="btn block" type="submit" th:text="#{login.submit}">Đăng nhập</button>
+      </form>
+    </div>
+  </main>
+</div>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

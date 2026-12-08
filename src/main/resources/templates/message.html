@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main class="center">
+  <div class="card status">
+    <div class="ico" th:classappend="${type}" th:text="${type == 'ok' ? '✓' : (type == 'err' ? '!' : 'i')}" aria-hidden="true">✓</div>
+    <h1 th:text="${title}"></h1>
+    <p th:text="${text}"></p>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

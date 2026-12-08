@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{admin.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card wide">
+    <div class="bar">
+      <h1><span th:text="#{admin.heading}">Dữ liệu sửa chữa</span><small th:text="#{admin.count(${page.totalElements})}"></small></h1>
+      <div class="tools">
+        <a class="btn light sm" th:href="@{/admin/export/records(from=${from},to=${to},qr=${qr},asset=${asset},cause=${cause},worker=${worker},emp=${emp})}" th:text="#{exp.button}">Xuất Excel</a>
+        <a class="btn sm" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/records/new}" th:text="#{admin.add}">+ Thêm</a>
+      </div>
+    </div>
+
+    <form th:action="@{/admin}" method="get" class="filters recs">
+      <label>[[#{admin.filter.from}]] <input type="date" name="from" th:value="${from}"></label>
+      <label>[[#{admin.filter.to}]] <input type="date" name="to" th:value="${to}"></label>
+      <label>[[#{admin.filter.andon}]] <input name="qr" th:value="${qr}" list="qr-list" autocapitalize="none" spellcheck="false" autocomplete="off">
+        <datalist id="qr-list"><option th:each="d : ${deviceNames}" th:value="${d.qrName}"></option></datalist>
+      </label>
+      <label>[[#{admin.filter.asset}]] <input name="asset" th:value="${asset}" list="asset-list" autocapitalize="none" spellcheck="false" autocomplete="off">
+        <datalist id="asset-list"><option th:each="a : ${assetCodes}" th:value="${a.assetCode}" th:label="${a.device.qrName}"></option></datalist>
+      </label>
+      <label>[[#{admin.filter.cause}]]
+        <select name="cause">
+          <option value="" th:text="#{admin.filter.all}">All</option>
+          <option th:each="c : ${causes}" th:value="${c.causeId}"
+                  th:text="${#messages.msgOrNull('cause.' + c.causeId) ?: c.causeName}"
+                  th:selected="${cause != null and cause == c.causeId}"></option>
+        </select>
+      </label>
+      <label>[[#{admin.filter.worker}]] <input name="worker" th:value="${worker}" autocomplete="off" spellcheck="false"></label>
+      <label>[[#{admin.filter.emp}]] <input name="emp" th:value="${emp}" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{admin.filter.apply}">Lọc</button>
+        <a class="btn light" th:href="@{/admin}" th:text="#{admin.filter.reset}">Reset</a>
+      </div>
+    </form>
+
+    <div class="tbl">
+    <table class="stack">
+      <thead>
+        <tr>
+          <th th:text="#{admin.col.id}">ID</th><th th:text="#{admin.col.andon}">Andon</th><th th:text="#{admin.col.asset}">Mã tài sản</th><th th:text="#{admin.col.cause}">Bộ phận</th>
+          <th th:text="#{admin.col.scan}">Giờ quét</th><th th:text="#{admin.col.finish}">Giờ xong</th><th th:text="#{admin.col.min}">Phút</th>
+          <th th:text="#{admin.col.worker}">Tên</th><th th:text="#{admin.col.emp}">Mã NV</th><th th:text="#{admin.col.dept}">Bộ phận</th><th th:text="#{admin.col.job}">Chức vụ</th><th th:text="#{admin.col.note}">Ghi chú</th>
+          <th sec:authorize="hasRole('ADMIN')"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="r : ${page.content}" th:with="tc=${techByCode.get(#strings.toLowerCase(r.empCode))}">
+          <td class="id" th:text="${r.id}"></td>
+          <td class="h1" th:attr="data-label=#{admin.col.andon}"><small class="mid-id" th:text="'#' + ${r.id}"></small><span th:text="${r.device.qrName}"></span></td>
+          <td class="nw" th:attr="data-label=#{admin.col.asset}" th:classappend="${r.asset == null} ? 'blank'" th:text="${r.asset?.assetCode}"></td>
+          <td class="h2" th:attr="data-label=#{admin.col.cause}"><span class="badge" th:classappend="'c' + ${r.cause.causeId}" th:text="${#messages.msgOrNull('cause.' + r.cause.causeId) ?: r.cause.causeName}"></span></td>
+          <td class="nw" th:attr="data-label=#{admin.col.scan}" th:text="${#temporals.format(r.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+          <td class="nw" th:attr="data-label=#{admin.col.finish}" th:text="${#temporals.format(r.finishTime, 'dd/MM/yyyy HH:mm')}"></td>
+          <td class="h3" th:attr="data-label=#{admin.col.min}"><span class="badge min" th:text="#{unit.min(${r.minutes})}"></span></td>
+          <td class="nw" th:attr="data-label=#{admin.col.worker}" th:text="${r.workerName}"></td>
+          <td class="nw" th:attr="data-label=#{admin.col.emp}" th:text="${r.empCode}"></td>
+          <td class="nw" th:attr="data-label=#{admin.col.dept}" th:classappend="${tc?.department == null} ? 'blank'" th:text="${tc?.department}"></td>
+          <td class="nw" th:attr="data-label=#{admin.col.job}" th:classappend="${tc?.jobTitle == null} ? 'blank'" th:text="${tc?.jobTitle}"></td>
+          <td class="note" th:attr="data-label=#{admin.col.note}" th:classappend="${r.note == null} ? 'blank'" th:text="${r.note}"></td>
+          <td class="act" sec:authorize="hasRole('ADMIN')">
+            <a class="btn light sm" th:href="@{/admin/records/{id}/edit(id=${r.id})}" th:text="#{admin.edit}">Sửa</a>
+            <form th:action="@{/admin/records/{id}/delete(id=${r.id})}" method="post" th:data-confirm="#{admin.delete.confirm}">
+              <button class="btn danger sm" type="submit" th:text="#{admin.delete}">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <tr class="emptyrow" th:if="${page.empty}"><td class="empty none" colspan="14" th:text="#{admin.empty}">Chưa có dữ liệu.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <nav class="pager" th:if="${page.totalPages > 1}">
+      <a th:if="${page.hasPrevious()}" th:href="@{/admin(from=${from},to=${to},qr=${qr},asset=${asset},cause=${cause},worker=${worker},emp=${emp},page=${page.number - 1})}"
+         th:attr="aria-label=#{pager.prev}">&lsaquo;</a>
+      <span th:unless="${page.hasPrevious()}">&lsaquo;</span>
+      <a th:each="i : ${#numbers.sequence(pageFrom, pageTo)}"
+         th:text="${i + 1}" th:classappend="${i == page.number} ? 'cur'"
+         th:href="@{/admin(from=${from},to=${to},qr=${qr},asset=${asset},cause=${cause},worker=${worker},emp=${emp},page=${i})}"></a>
+      <a th:if="${page.hasNext()}" th:href="@{/admin(from=${from},to=${to},qr=${qr},asset=${asset},cause=${cause},worker=${worker},emp=${emp},page=${page.number + 1})}"
+         th:attr="aria-label=#{pager.next}">&rsaquo;</a>
+      <span th:unless="${page.hasNext()}">&rsaquo;</span>
+    </nav>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

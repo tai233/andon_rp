@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{tech.edit.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card mid">
+    <h1 th:text="#{tech.edit.heading(${t.fullName})}">Sửa nhân viên</h1>
+
+    <form th:action="@{/admin/technicians/{id}/update(id=${t.id})}" method="post" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label class="req" for="empCode" th:text="#{tech.code}">Mã nhân viên</label>
+          <input id="empCode" name="empCode" th:value="${t.empCode}" required maxlength="30" autocapitalize="characters" spellcheck="false">
+        </div>
+        <div>
+          <label class="req" for="fullName" th:text="#{tech.name}">Tên nhân viên</label>
+          <input id="fullName" name="fullName" th:value="${t.fullName}" required minlength="2" maxlength="100" autocapitalize="words">
+        </div>
+        <div>
+          <label for="department" th:text="#{tech.dept}">Bộ phận</label>
+          <input id="department" name="department" th:value="${t.department}" maxlength="100" autocapitalize="words" th:placeholder="#{tech.optional}">
+        </div>
+        <div>
+          <label for="jobTitle" th:text="#{tech.job}">Chức vụ</label>
+          <input id="jobTitle" name="jobTitle" th:value="${t.jobTitle}" maxlength="100" autocapitalize="words" th:placeholder="#{tech.optional}">
+        </div>
+      </div>
+      <p class="hint" th:text="#{tech.edit.note}"></p>
+      <div class="btns">
+        <button class="btn" type="submit" th:text="#{tech.save}">Lưu</button>
+        <a class="btn light" th:href="@{/admin/technicians}" th:text="#{tech.cancel}">Hủy</a>
+      </div>
+    </form>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

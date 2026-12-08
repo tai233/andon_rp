@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{dev.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card wide">
+    <div class="bar"><h1><span th:text="#{dev.heading}">Mã QR / thiết bị Andon</span><small th:text="#{dev.count(${#lists.size(devices)}, ${total})}"></small></h1>
+      <div class="tools">
+        <a class="btn light sm" th:href="@{/admin/export/qr(mode='andon',q=${q},status=${status})}" th:text="#{qr.export.andon}">Excel QR Andon</a>
+        <a class="btn light sm" th:href="@{/admin/export/qr(mode='assets',q=${q},status=${status})}" th:text="#{qr.export.assets}">Excel QR máy</a>
+        <a class="btn light sm" th:href="@{/admin/export/devices(q=${q},status=${status})}" th:text="#{exp.button}">Xuất Excel</a>
+      </div>
+    </div>
+
+    <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/devices}" method="post" class="filters add" autocomplete="off">
+      <label>[[#{dev.name}]] <input name="qrName" required maxlength="50" autocapitalize="none" spellcheck="false"></label>
+      <label>[[#{dev.note}]] <input name="note" maxlength="200"></label>
+      <div class="actions"><button class="btn" type="submit" th:text="#{dev.add}">Thêm</button></div>
+    </form>
+
+    <form th:action="@{/admin/devices}" method="get" class="filters search" autocomplete="off">
+      <label>[[#{dev.filter.q}]] <input type="search" name="q" th:value="${q}" autocapitalize="none" spellcheck="false"></label>
+      <label>[[#{dev.filter.status}]]
+        <select name="status">
+          <option value="" th:text="#{admin.filter.all}">All</option>
+          <option value="active" th:selected="${status == 'active'}" th:text="#{dev.active}">Active</option>
+          <option value="inactive" th:selected="${status == 'inactive'}" th:text="#{dev.inactive}">Disabled</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{admin.filter.apply}">Lọc</button>
+        <a class="btn light" th:href="@{/admin/devices}" th:text="#{admin.filter.reset}">Reset</a>
+      </div>
+    </form>
+
+    <div class="tbl">
+    <table class="stack">
+      <thead>
+        <tr><th th:text="#{dev.col.name}">Tên</th><th th:text="#{dev.col.assets}">Mã tài sản</th><th th:text="#{dev.col.link}">Link</th><th th:text="#{dev.col.note}">Ghi chú</th><th th:text="#{dev.col.status}">Trạng thái</th><th sec:authorize="hasRole('ADMIN')"></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="d : ${devices}">
+          <td class="h1" th:attr="data-label=#{dev.col.name}"><strong th:text="${d.qrName}"></strong></td>
+          <td class="h2" th:attr="data-label=#{dev.col.status}">
+            <span class="badge on" th:if="${d.active}" th:text="#{dev.active}">On</span>
+            <span class="badge off" th:unless="${d.active}" th:text="#{dev.inactive}">Off</span>
+          </td>
+          <td th:attr="data-label=#{dev.col.assets}">
+            <a class="badge link" th:href="@{/admin/devices/{qr}(qr=${d.qrName})}"
+               th:text="#{dev.assets.n(${assetCount.getOrDefault(d.qrName, 0)})}">0</a>
+          </td>
+          <td class="link" th:attr="data-label=#{dev.col.link}">
+            <div class="url">
+              <code th:text="${baseUrl + '/form?qr=' + d.qrName}"></code>
+              <button type="button" class="btn light sm" th:data-copy="${baseUrl + '/form?qr=' + d.qrName}" th:data-copied="#{dev.copied}" th:text="#{dev.copy}">Copy</button>
+              <a class="btn light sm" th:href="@{/admin/qr/png(qr=${d.qrName})}" th:text="#{qr.download}">Tải QR</a>
+            </div>
+          </td>
+          <td th:attr="data-label=#{dev.col.note}" th:classappend="${d.note == null} ? 'blank'" th:text="${d.note}"></td>
+          <td class="act" sec:authorize="hasRole('ADMIN')">
+            <form th:action="@{/admin/devices/{qr}/toggle(qr=${d.qrName})}" method="post">
+              <button class="btn light sm" type="submit" th:text="${d.active} ? #{dev.off} : #{dev.on}"></button>
+            </form>
+            <form th:action="@{/admin/devices/{qr}/delete(qr=${d.qrName})}" method="post" th:data-confirm="#{dev.delete.confirm}">
+              <button class="btn danger sm" type="submit" th:text="#{dev.delete}">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <tr class="emptyrow" th:if="${#lists.isEmpty(devices)}"><td class="empty none" colspan="6" th:text="#{dev.empty}">Chưa có mã QR nào.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

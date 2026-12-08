@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{tech.title})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card wide">
+    <div class="bar"><h1><span th:text="#{tech.heading}">Nhân viên sửa chữa</span><small th:text="#{tech.count(${total})}"></small></h1>
+      <a class="btn light sm" th:href="@{/admin/export/technicians(q=${q})}" th:text="#{exp.button}">Xuất Excel</a>
+    </div>
+    <p class="sub" th:text="#{tech.legend}"></p>
+
+    <form th:action="@{/admin/technicians}" method="post" class="filters" autocomplete="off">
+      <label>[[#{tech.code}]] <input name="empCode" required maxlength="30" autocapitalize="characters" spellcheck="false"></label>
+      <label>[[#{tech.name}]] <input name="fullName" required minlength="2" maxlength="100" autocapitalize="words"></label>
+      <label>[[#{tech.dept}]] <input name="department" maxlength="100" autocapitalize="words" th:placeholder="#{tech.optional}"></label>
+      <label>[[#{tech.job}]] <input name="jobTitle" maxlength="100" autocapitalize="words" th:placeholder="#{tech.optional}"></label>
+      <div class="actions"><button class="btn" type="submit" th:text="#{tech.add}">Thêm</button></div>
+    </form>
+
+    <details class="bulkbox">
+      <summary th:text="#{tech.bulk.summary}">Thêm nhiều nhân viên cùng lúc</summary>
+      <form th:action="@{/admin/technicians/bulk}" method="post" class="bulk" autocomplete="off">
+        <textarea name="lines" rows="5" spellcheck="false" autocapitalize="none" th:placeholder="#{tech.bulk.placeholder}"></textarea>
+        <p class="hint" th:text="#{tech.bulk.hint}"></p>
+        <div class="btns"><button class="btn" type="submit" th:text="#{tech.bulk.submit}">Thêm danh sách</button></div>
+      </form>
+    </details>
+
+    <form th:action="@{/admin/technicians}" method="get" class="filters tsearch" autocomplete="off">
+      <label>[[#{tech.filter.q}]] <input type="search" name="q" th:value="${q}" autocapitalize="none" spellcheck="false"></label>
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{admin.filter.apply}">Lọc</button>
+        <a class="btn light" th:href="@{/admin/technicians}" th:text="#{admin.filter.reset}">Reset</a>
+      </div>
+    </form>
+
+    <div class="tbl">
+    <table class="stack">
+      <thead>
+        <tr><th>ID</th><th th:text="#{tech.code}">Mã nhân viên</th><th th:text="#{tech.name}">Tên nhân viên</th><th th:text="#{tech.dept}">Bộ phận</th><th th:text="#{tech.job}">Chức vụ</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="t : ${items}">
+          <td class="id" data-label="ID" th:text="${t.id}"></td>
+          <td class="h2" th:attr="data-label=#{tech.code}"><span class="badge" th:text="${t.empCode}"></span></td>
+          <td class="h1" th:attr="data-label=#{tech.name}"><strong th:text="${t.fullName}"></strong></td>
+          <td class="nw" th:attr="data-label=#{tech.dept}" th:classappend="${t.department == null} ? 'blank'" th:text="${t.department}"></td>
+          <td class="nw" th:attr="data-label=#{tech.job}" th:classappend="${t.jobTitle == null} ? 'blank'" th:text="${t.jobTitle}"></td>
+          <td class="act">
+            <a class="btn light sm" th:href="@{/admin/technicians/{id}/edit(id=${t.id})}" th:text="#{tech.edit}">Sửa</a>
+            <form th:action="@{/admin/technicians/{id}/delete(id=${t.id})}" method="post" th:data-confirm="#{tech.delete.confirm(${t.fullName})}">
+              <button class="btn danger sm" type="submit" th:text="#{tech.delete}">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <tr class="emptyrow" th:if="${#lists.isEmpty(items)}"><td class="empty none" colspan="6" th:text="${q != null} ? #{tech.search.empty} : #{tech.empty}">Chưa có nhân viên nào.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>
